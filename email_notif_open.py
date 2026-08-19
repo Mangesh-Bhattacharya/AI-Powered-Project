@@ -1,5 +1,6 @@
 import os
 import subprocess
+import tempfile
 import datetime
 import pandas as pd
 import json
@@ -15,10 +16,13 @@ directories = [
     "/opt/opensearch-dashboard/"
 ]
 
-# Output files
-output_txt = "/tmp/opensearch_dashboards_1.txt"
-output_csv = "/tmp/threat_table.csv"
-output_json = "/tmp/threat_table.json"
+# Output files -- created under a securely generated, process-unique temp
+# directory rather than fixed /tmp paths (which are predictable and
+# world-writable, so any other user on the box could race/replace them).
+_output_dir = tempfile.mkdtemp(prefix="opensearch_scan_")
+output_txt = os.path.join(_output_dir, "opensearch_dashboards_1.txt")
+output_csv = os.path.join(_output_dir, "threat_table.csv")
+output_json = os.path.join(_output_dir, "threat_table.json")
 
 # Email configuration
 smtp_server = 'smtp.gmail.com'  # Replace with your SMTP server
